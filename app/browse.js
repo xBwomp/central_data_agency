@@ -284,9 +284,9 @@
       if (state.activeCollection && e._collection !== state.activeCollection) return false;
       // Tag filter (all active tags must be present)
       if (state.activeTags.size > 0) {
-        const entryTags = new Set(e.tags || []);
+        const entryTags = e.tags || [];
         for (const t of state.activeTags) {
-          if (!entryTags.has(t)) return false;
+          if (!entryTags.includes(t)) return false;
         }
       }
       // Source filter (any selected source must match)
@@ -331,7 +331,7 @@
     }
     if (state.activeCollection) {
       const coll = state.collections.find(c => c.name === state.activeCollection);
-      el.activeFilters.appendChild(makeFilterChip('collection', coll ? coll.label : state.activeCollection, () => {
+      el.activeFilters.appendChild(makeFilterChip('collection', coll ? coll.label : labelFromName(state.activeCollection), () => {
         setCollection('');
       }));
     }
@@ -352,11 +352,6 @@
     el.toolbarHint.textContent = hasFilters ? 'matching' : 'total entries';
     el.clearBtn.classList.toggle('hidden', !hasFilters);
     renderActiveFilters();
-
-    // Highlight active card tags
-    document.querySelectorAll('.card-tag').forEach(t => {
-      t.classList.toggle('active', state.activeTags.has(t.dataset.tag));
-    });
 
     if (filtered.length === 0) {
       el.main.innerHTML = '';
@@ -506,7 +501,6 @@
 
   function setStatus(text, cls = '') {
     el.status.textContent = text;
-    el.status.className = cls ? `ready ${cls}` : '';
     el.status.className = cls;
   }
 
